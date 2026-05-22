@@ -1,0 +1,13 @@
+cat > .gitignore << 'TEXT'
+# Игнорировать папки и файлы Docker
+.docker/
+*.md
+
+# Игнорировать временные файлы ОС
+.DS_Store
+Thumbs.db
+
+# Игнорировать файлы Visual Studio Code
+.vscode/
+*.code-workspace
+TEXT
