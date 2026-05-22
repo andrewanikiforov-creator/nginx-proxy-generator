@@ -2,48 +2,62 @@ version: '3.8'
 
 services:
   app:
-    # РСЃРїРѕР»СЊР·СѓСЋ РіРѕС‚РѕРІС‹Р№ РѕР±СЂР°Р·, РєРѕС‚РѕСЂС‹Р№ РїСЂРѕСЃС‚Рѕ РІС‹РІРѕРґРёС‚ РІСЃРµ Р·Р°РіРѕР»РѕРІРєРё
     image: mendhak/http-https-echo:latest
     container_name: backend-app
     networks:
       - devops-net
     ports:
-      - "8080:8080" # РЇРІРЅРѕ РїСЂРѕР±СЂР°СЃС‹РІР°СЋ РїРѕСЂС‚, С‡С‚РѕР±С‹ РїСЂРёР»РѕР¶РµРЅРёРµ Р±С‹Р»Рѕ РґРѕСЃС‚СѓРїРЅРѕ
+      - "8080:8080"
 
-  nginx1:
+  
+  sss1:
     image: nginx:alpine
-    container_name: nginx1
+    container_name: sss1
     volumes:
       - ./nginx.conf:/etc/nginx/nginx.conf.template:ro
     environment:
-      - NEXT_HOP=nginx2
-    command: /bin/sh -c "envsubst '$$NEXT_HOP' < /etc/nginx/nginx.conf.template > /etc/nginx/nginx.conf && exec nginx -g 'daemon off;'"
+      # NEXT_HOP будет либо следующим nginx, либо приложением
+      - NEXT_HOP=sss2:80
+    command: >
+      /bin/sh -c "envsubst '$$NEXT_HOP' < /etc/nginx/nginx.conf.template > /etc/nginx/nginx.conf
+      && exec nginx -g 'daemon off;'"
     networks:
       - devops-net
+     # Открываем порт только для первого входящего балансировщика
     ports:
       - "8081:80"
-
-  nginx2:
+    
+  
+  sss2:
     image: nginx:alpine
-    container_name: nginx2
+    container_name: sss2
     volumes:
       - ./nginx.conf:/etc/nginx/nginx.conf.template:ro
     environment:
-      - NEXT_HOP=nginx3
-    command: /bin/sh -c "envsubst '$$NEXT_HOP' < /etc/nginx/nginx.conf.template > /etc/nginx/nginx.conf && exec nginx -g 'daemon off;'"
+      # NEXT_HOP будет либо следующим nginx, либо приложением
+      - NEXT_HOP=sss3:80
+    command: >
+      /bin/sh -c "envsubst '$$NEXT_HOP' < /etc/nginx/nginx.conf.template > /etc/nginx/nginx.conf
+      && exec nginx -g 'daemon off;'"
     networks:
       - devops-net
-
-  nginx3:
+    
+  
+  sss3:
     image: nginx:alpine
-    container_name: nginx3
+    container_name: sss3
     volumes:
       - ./nginx.conf:/etc/nginx/nginx.conf.template:ro
     environment:
+      # NEXT_HOP будет либо следующим nginx, либо приложением
       - NEXT_HOP=app:8080
-    command: /bin/sh -c "envsubst '$$NEXT_HOP' < /etc/nginx/nginx.conf.template > /etc/nginx/nginx.conf && exec nginx -g 'daemon off;'"
+    command: >
+      /bin/sh -c "envsubst '$$NEXT_HOP' < /etc/nginx/nginx.conf.template > /etc/nginx/nginx.conf
+      && exec nginx -g 'daemon off;'"
     networks:
       - devops-net
+    
+  
 
 networks:
   devops-net:
