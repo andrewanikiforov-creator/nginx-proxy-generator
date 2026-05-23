@@ -10,52 +10,22 @@ services:
       - "8080:8080"
 
   
-  sss1:
+  nginx1:
     image: nginx:alpine
-    container_name: sss1
+    container_name: nginx1
     volumes:
       - ./nginx.conf:/etc/nginx/nginx.conf.template:ro
     environment:
-      # NEXT_HOP будет либо следующим nginx, либо приложением
-      - NEXT_HOP=sss2:80
-    command: >
-      /bin/sh -c "envsubst '$$NEXT_HOP' < /etc/nginx/nginx.conf.template > /etc/nginx/nginx.conf
-      && exec nginx -g 'daemon off;'"
-    networks:
-      - devops-net
-     # Открываем порт только для первого входящего балансировщика
-    ports:
-      - "8081:80"
-    
-  
-  sss2:
-    image: nginx:alpine
-    container_name: sss2
-    volumes:
-      - ./nginx.conf:/etc/nginx/nginx.conf.template:ro
-    environment:
-      # NEXT_HOP будет либо следующим nginx, либо приложением
-      - NEXT_HOP=sss3:80
-    command: >
-      /bin/sh -c "envsubst '$$NEXT_HOP' < /etc/nginx/nginx.conf.template > /etc/nginx/nginx.conf
-      && exec nginx -g 'daemon off;'"
-    networks:
-      - devops-net
-    
-  
-  sss3:
-    image: nginx:alpine
-    container_name: sss3
-    volumes:
-      - ./nginx.conf:/etc/nginx/nginx.conf.template:ro
-    environment:
-      # NEXT_HOP будет либо следующим nginx, либо приложением
+      # NEXT_HOP will be either the next nginx or the app
       - NEXT_HOP=app:8080
     command: >
       /bin/sh -c "envsubst '$$NEXT_HOP' < /etc/nginx/nginx.conf.template > /etc/nginx/nginx.conf
       && exec nginx -g 'daemon off;'"
     networks:
       - devops-net
+     # Open port only for the first incoming balancer
+    ports:
+      - "8081:80"
     
   
 
